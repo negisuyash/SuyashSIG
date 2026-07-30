@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SIG Interview Prep — 12 Hour Sprint</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-soft: #161b22;
+    --bg-card: #1c2230;
+    --border: #2b3648;
+    --text: #e6edf3;
+    --muted: #9aa7b8;
+    --accent: #ff7a18;
+    --accent-2: #f5b445;
+    --green: #3fb950;
+    --amber: #d29922;
+    --red: #f85149;
+    --purple: #a371f7;
+    --blue: #58a6ff;
+    --radius: 14px;
+    --shadow: 0 8px 30px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #1a2030 0%, var(--bg) 55%) fixed;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- Layout ---------- */
+  header.hero {
+    padding: 40px 22px 26px;
+    max-width: 1100px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .badge-top {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+  }
+  h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    margin: 16px 0 6px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle { color: var(--muted); max-width: 720px; margin: 0 auto; font-size: 16px; }
+
+  /* ---------- Sticky control bar ---------- */
+  .controlbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+    background: rgba(13,17,23,.82);
+    border-bottom: 1px solid var(--border);
+  }
+  .controlbar-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  nav.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav.tabs a {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 6px 11px;
+    border-radius: 8px;
+  }
+  nav.tabs a:hover { color: var(--text); background: var(--bg-soft); text-decoration: none; }
+  .spacer { flex: 1 1 auto; }
+
+  .timer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer .clock {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent-2);
+    min-width: 92px;
+    text-align: center;
+  }
+  button.btn {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .15s;
+  }
+  button.btn:hover { border-color: var(--accent); color: var(--accent-2); }
+  button.btn.primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #1a1200; border: none; font-weight: 600; }
+
+  /* ---------- Progress ---------- */
+  .progress-wrap { max-width: 1100px; margin: 18px auto 0; padding: 0 22px; }
+  .progress-outer {
+    height: 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-inner {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--green), var(--accent-2));
+    transition: width .35s ease;
+  }
+  .progress-label { font-size: 13px; color: var(--muted); margin-top: 6px; text-align: right; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 10px 22px 80px; }
+  section { margin-top: 44px; scroll-margin-top: 70px; }
+  h2 {
+    font-size: 24px;
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .ic { font-size: 22px; }
+  .section-sub { color: var(--muted); margin: 0 0 18px; font-size: 15px; }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .grid { display: grid; gap: 16px; }
+  .grid.two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+  /* ---------- Timeline ---------- */
+  .timeline { position: relative; margin-left: 8px; padding-left: 26px; }
+  .timeline::before {
+    content: "";
+    position: absolute; left: 6px; top: 6px; bottom: 6px;
+    width: 2px; background: linear-gradient(var(--accent), var(--purple));
+  }
+  .tl-item { position: relative; margin-bottom: 18px; }
+  .tl-item::before {
+    content: "";
+    position: absolute; left: -26px; top: 4px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 4px rgba(255,122,24,.15);
+  }
+  .tl-item h4 { margin: 0 0 3px; font-size: 16px; }
+  .tl-item .stage-tag { font-size: 11px; text-transform: uppercase; letter-spacing:.1em; color: var(--accent-2); }
+  .tl-item p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+  /* ---------- Question cards ---------- */
+  .qcard { margin-bottom: 16px; }
+  .qcard-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .qcard-head .cat-ic {
+    width: 38px; height: 38px; flex: 0 0 38px;
+    display: grid; place-items: center;
+    border-radius: 10px; font-size: 20px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+  }
+  .qcard-head h3 { margin: 0; font-size: 18px; }
+  .tag-pill {
+    font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted);
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .reported {
+    margin: 12px 0 6px;
+    border-left: 3px solid var(--accent);
+    padding: 4px 0 4px 12px;
+  }
+  .reported .rl {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--accent-2); display: block; margin-bottom: 4px;
+  }
+  .reported ul { margin: 0; padding-left: 18px; }
+  .reported li { color: var(--text); font-size: 14.5px; margin: 3px 0; }
+
+  .lc-label { font-size: 12px; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing:.08em; }
+  ul.lc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  ul.lc-list li {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 12px;
+  }
+  ul.lc-list li:hover { border-color: #3a4863; }
+  .lc-check { flex: 0 0 auto; width: 18px; height: 18px; cursor: pointer; accent-color: var(--green); }
+  .lc-name { flex: 1 1 auto; font-size: 14.5px; }
+  .lc-name .num { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .diff {
+    flex: 0 0 auto; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing:.04em;
+  }
+  .diff.Easy { color: var(--green); background: rgba(63,185,80,.12); }
+  .diff.Medium { color: var(--amber); background: rgba(210,153,34,.14); }
+  .diff.Hard { color: var(--red); background: rgba(248,81,73,.12); }
+  .diff.Design { color: var(--purple); background: rgba(163,113,247,.14); }
+  .lc-link { flex: 0 0 auto; font-size: 12px; }
+  .no-link { color: var(--muted); font-size: 12px; font-style: italic; }
+
+  /* ---------- Study plan ---------- */
+  .plan-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+  }
+  .plan-item:last-child { border-bottom: none; }
+  .plan-check { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
+  .plan-time {
+    flex: 0 0 66px; font-weight: 700; color: var(--accent-2);
+    font-variant-numeric: tabular-nums; font-size: 14px;
+  }
+  .plan-body h4 { margin: 0 0 2px; font-size: 15px; }
+  .plan-body p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .plan-item.done .plan-body h4 { text-decoration: line-through; color: var(--muted); }
+
+  /* ---------- Tips ---------- */
+  ul.tips { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 10px; }
+  ul.tips li { padding-left: 26px; position: relative; font-size: 14.5px; }
+  ul.tips li::before { content: "▸"; position: absolute; left: 6px; color: var(--accent); }
+
+  /* ---------- Cheat sheet ---------- */
+  table.cheat { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.cheat th, table.cheat td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  table.cheat th { color: var(--accent-2); font-size: 12px; text-transform: uppercase; letter-spacing:.05em; }
+  table.cheat td code { color: var(--blue); }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .concept-pill { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; }
+  .concept-pill b { color: var(--accent-2); }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 22px 60px; }
+  .callout {
+    background: linear-gradient(90deg, rgba(255,122,24,.08), rgba(245,180,69,.05));
+    border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 10px; padding: 12px 16px; font-size: 14px; margin-top: 12px;
+  }
+  .mini-note { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="controlbar">
+  <div class="controlbar-inner">
+    <strong style="color:var(--accent-2)">SIG&nbsp;Prep</strong>
+    <nav class="tabs">
+      <a href="#process">Process</a>
+      <a href="#plan">12h Plan</a>
+      <a href="#questions">Questions</a>
+      <a href="#tips">Tips</a>
+      <a href="#cheat">Cheat Sheet</a>
+    </nav>
+    <span class="spacer"></span>
+    <div class="timer">
+      <span class="clock" id="clock">12:00:00</span>
+      <button class="btn primary" id="startBtn">Start 12h</button>
+      <button class="btn" id="resetBtn">Reset</button>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-outer"><div class="progress-inner" id="progressBar"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 0 practiced</div>
+  </div>
+</div>
+
+<header class="hero">
+  <span class="badge-top">Susquehanna International Group · SWE</span>
+  <h1>12-Hour SIG Interview Sprint</h1>
+  <p class="subtitle">Every question below was reconstructed from real candidate reports of the SIG software-engineering loop, mapped to the closest LeetCode problems for practice. Check things off — your progress is saved automatically in this browser.</p>
+</header>
+
+<main>
+
+  <!-- ================= PROCESS ================= -->
+  <section id="process">
+    <h2><span class="ic">🗺️</span> The Interview Process</h2>
+    <p class="section-sub">SIG runs almost all coding on <strong>CodeSignal</strong>, often with a signature twist: the interviewer reads the prompt with you, then <em>leaves the call for ~30 minutes</em> while you implement, and returns to grill you on optimization and trade-offs.</p>
+    <div class="card">
+      <div class="timeline">
+        <div class="tl-item">
+          <span class="stage-tag">Stage 0 · Sourcing</span>
+          <h4>Recruiter call</h4>
+          <p>Often a LinkedIn outreach after a CV check. Roles seen: Java &amp; C# SWE (e.g. ~4 YOE). Follow-up recruiter calls happen after each technical round.</p>
+        </div>
+        <div class="tl-item">
+          <span class="stage-tag">Stage 1 · Online Assessment</span>
+          <h4>CodeSignal OA</h4>
+          <p>~4 questions in ~70 min, scored 200–600 (candidates report ~500 to advance). Mix of 2 easy + 2 medium LeetCode-style: string manipulation, 2D arrays/matrices, and a DFS. Proctored (webcam + ID).</p>
+        </div>
+        <div class="tl-item">
+          <span class="stage-tag">Stage 2 · First Technical (virtual)</span>
+          <h4>Live CodeSignal round (~30 min heads-down)</h4>
+          <p>Usually the <b>movie-catalog</b> problem: starts as a plain list, you improve it with hash-map indexing; follow-ups on caching. Interviewer leaves while you code, then returns for optimization &amp; "how would you adapt this?" questions. Considered the easier round.</p>
+        </div>
+        <div class="tl-item">
+          <span class="stage-tag">Stage 3 · Second Technical / Virtual Onsite (~3 hrs)</span>
+          <h4>OOD + another live coding round</h4>
+          <p>Two parts. <b>Part 1 (harder):</b> often a <b>trie</b> — build &amp; search it in ~30 min. <b>Part 2:</b> a pseudocode/design session (interviewer stays the whole time and values interaction) — e.g. design an <b>order book</b> of bids/asks and debate data structures &amp; Big-O.</p>
+        </div>
+        <div class="tl-item">
+          <span class="stage-tag">Stage 4 · Final Onsite · Team Fit</span>
+          <h4>Resume deep-dive + behavioral</h4>
+          <p>Back-to-back with different engineers/managers. Teams are independent, so only some interviewers are on your target team. Candidates describe the engineers as genuine and helpful.</p>
+        </div>
+      </div>
+      <div class="callout">💡 <b>The pattern behind almost every round:</b> ship a correct brute-force first, then optimize with a hash map / trie / heap, and be ready to state the Big-O of <em>every</em> operation and how you'd adapt to new requirements (caching, scale, different query types).</div>
+    </div>
+  </section>
+
+  <!-- ================= 12H PLAN ================= -->
+  <section id="plan">
+    <h2><span class="ic">⏱️</span> Your 12-Hour Plan</h2>
+    <p class="section-sub">Front-loaded on the exact patterns SIG repeats. Adjust freely — check off blocks as you finish.</p>
+    <div class="card" id="planList"></div>
+    <p class="mini-note">Tip: hit <b>Start 12h</b> in the top bar to run a live countdown so each block stays honest.</p>
+  </section>
+
+  <!-- ================= QUESTIONS ================= -->
+  <section id="questions">
+    <h2><span class="ic">🧩</span> Questions &amp; LeetCode Practice</h2>
+    <p class="section-sub">Reconstructed interview questions grouped by pattern. Each maps to LeetCode problems — the ⭐ is the closest match. Check off ones you solve.</p>
+    <div id="questionList"></div>
+  </section>
+
+  <!-- ================= TIPS ================= -->
+  <section id="tips">
+    <h2><span class="ic">🎯</span> Strategy &amp; Tips</h2>
+    <div class="grid two">
+      <div class="card">
+        <h3 style="margin-top:0">Coding rounds</h3>
+        <ul class="tips">
+          <li><b>Get a working solution fast.</b> Because the interviewer leaves for ~30 min, a correct brute-force in the first 10 min is your safety net — then optimize.</li>
+          <li><b>Leave a trail of comments.</b> When they return they read your code; note your approach, complexity, and TODOs so the walkthrough is smooth.</li>
+          <li><b>Expect the "make it faster" second act.</b> List → hash-map index, repeated lookups → cache, ranking → heap, prefix search → trie.</li>
+          <li><b>Prep the follow-ups out loud:</b> "What's the complexity? Can you improve it? How would you handle 10× data? A different query? Caching?"</li>
+          <li><b>Drill tries specifically.</b> The reported hardest round is building + searching a trie in 30 min — do it until it's muscle memory.</li>
+          <li><b>Know the finance flavor.</b> Order books, bids/asks, low-latency lookups — frame data-structure trade-offs for speed.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">OOD &amp; behavioral</h3>
+        <ul class="tips">
+          <li><b>Narrate constantly in OOD.</b> The design interviewer stays the whole time and explicitly values interaction — think aloud, confirm requirements, iterate.</li>
+          <li><b>Structure the design:</b> clarify → identify entities/classes → responsibilities → relationships → key methods → edge cases → extensibility (SOLID).</li>
+          <li><b>Rehearse the checkout OOD.</b> Item, Cart, Order, Receipt, Discount strategy, Payment — walk it end to end and print a receipt.</li>
+          <li><b>Know the 4 OOP pillars &amp; inheritance cold</b> (esp. Java/C# roles) — see the cheat sheet.</li>
+          <li><b>Prepare STAR stories</b> for the resume deep-dive; be ready to explain every project and your exact role.</li>
+          <li><b>Logistics:</b> the onsite can eat ~3 hrs — block the time. Ask each engineer what their team does (teams are independent).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHEAT SHEET ================= -->
+  <section id="cheat">
+    <h2><span class="ic">📎</span> Rapid Cheat Sheet</h2>
+    <div class="grid two">
+      <div class="card">
+        <h3 style="margin-top:0">4 Pillars of OOP</h3>
+        <div class="pill-row">
+          <span class="concept-pill"><b>Encapsulation</b> — bundle data + methods, hide internals behind an interface.</span>
+          <span class="concept-pill"><b>Abstraction</b> — expose only essential behavior, hide complexity.</span>
+          <span class="concept-pill"><b>Inheritance</b> — derive classes from a base to reuse/extend behavior.</span>
+          <span class="concept-pill"><b>Polymorphism</b> — one interface, many forms (overriding / overloading).</span>
+        </div>
+        <p class="mini-note">Inheritance follow-ups: overriding vs overloading, abstract class vs interface, "is-a" vs "has-a" (favor composition), the diamond problem &amp; how Java/C# avoid it.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Data-Structure Big-O (order-book debate)</h3>
+        <table class="cheat">
+          <thead><tr><th>Structure</th><th>Search</th><th>Insert</th><th>Best for</th></tr></thead>
+          <tbody>
+            <tr><td>Hash map</td><td><code>O(1)</code>*</td><td><code>O(1)</code>*</td><td>Exact-key lookup / indexing</td></tr>
+            <tr><td>Sorted array + binary search</td><td><code>O(log n)</code></td><td><code>O(n)</code></td><td>Range / nearest-price queries</td></tr>
+            <tr><td>Balanced BST / TreeMap</td><td><code>O(log n)</code></td><td><code>O(log n)</code></td><td>Ordered book, floor/ceil price</td></tr>
+            <tr><td>Min / Max heap</td><td><code>O(1)</code> peek</td><td><code>O(log n)</code></td><td>Best bid / best ask</td></tr>
+            <tr><td>Trie</td><td><code>O(L)</code></td><td><code>O(L)</code></td><td>Prefix / ticker matching</td></tr>
+          </tbody>
+        </table>
+        <p class="mini-note">*amortized. Classic order-book answer: heaps for best bid/ask, or a TreeMap&lt;price, qty&gt; per side + a hash map from price→node for O(1) cancels.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Grocery Checkout — OOD skeleton</h3>
+        <p class="mini-note" style="margin-top:0">Entities: <code>Product</code>(id, name, unitPrice) · <code>LineItem</code>(product, qty) · <code>Cart</code>(add/remove/scan) · <code>DiscountStrategy</code>(BOGO, %-off, member) · <code>Receipt</code>(lines, subtotal, tax, total) · <code>PaymentProcessor</code>. Use the Strategy pattern for pricing/discounts so new promos plug in without touching checkout.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">News-Ticker — the tricky part</h3>
+        <p class="mini-note" style="margin-top:0">Return <b>all</b> company tickers found in a headline, including when one name is a substring of another ("Cool Company" ⊂ "My Super Cool Company"). Don't stop at the first match — scan every start index (or use a trie / Aho-Corasick), collect all hits, dedupe tickers. Watch word boundaries vs pure substring per the spec.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Built for a focused 12-hour SIG sprint · questions reconstructed from public candidate reports · LeetCode links open in a new tab.<br/>
+    Not affiliated with Susquehanna International Group. Good luck — you've got this. 🚀
+  </footer>
+</main>
+
+<script>
+/* ============ DATA ============ */
+const questionGroups = [
+  {
+    id: "movie",
+    icon: "🎬",
+    title: "Movie Catalog · Search & Indexing",
+    tag: "Round 2 favourite",
+    reported: [
+      "Movie sorting problem — different genres, search by year.",
+      "Implement a movie catalog in an optimal way (starts as a list → improve with hash-map indexing; follow-ups on caching).",
+      "Basic DSA on movie names, sorting by years."
+    ],
+    lc: [
+      { n: 1912, name: "Design Movie Rental System", slug: "design-movie-rental-system", d: "Hard", star: true },
+      { n: 981, name: "Time Based Key-Value Store", slug: "time-based-key-value-store", d: "Medium" },
+      { n: 49, name: "Group Anagrams (hash-map indexing)", slug: "group-anagrams", d: "Medium" },
+      { n: 2418, name: "Sort the People (sort by attribute)", slug: "sort-the-people", d: "Easy" },
+      { n: 146, name: "LRU Cache (the caching follow-up)", slug: "lru-cache", d: "Medium" }
+    ]
+  },
+  {
+    id: "checkout",
+    icon: "🛒",
+    title: "Grocery Checkout / POS · Object-Oriented Design",
+    tag: "OOD round",
+    reported: [
+      "Design a grocery checkout and print a receipt.",
+      "Design a Point-of-Sale service that can print a receipt.",
+      "How would you implement a grocery checkout? / Design a shop checkout system (low-level design, ~45 min)."
+    ],
+    lc: [
+      { n: 1357, name: "Apply Discount Every n Orders", slug: "apply-discount-every-n-orders", d: "Medium", star: true },
+      { n: 1603, name: "Design Parking System (OOD warm-up)", slug: "design-parking-system", d: "Easy" },
+      { n: 355, name: "Design Twitter (OOD practice)", slug: "design-twitter", d: "Medium" },
+      { n: 1656, name: "Design an Ordered Stream", slug: "design-an-ordered-stream", d: "Easy" },
+      { n: null, name: "Whiteboard OOD: Item · Cart · Receipt · Discount strategy · Payment", slug: null, d: "Design" }
+    ]
+  },
+  {
+    id: "ticker",
+    icon: "📰",
+    title: "News-Headline Ticker · Multi-Pattern String Matching",
+    tag: "Signature SIG problem",
+    reported: [
+      "Given company names + tickers, and news headlines, return every ticker whose company is mentioned in the headline.",
+      "Return ALL matches when multiple companies appear ('Google … with Apple' → both).",
+      "Handle names that are substrings of other names ('Cool Company' inside 'My Super Cool Company' → return both)."
+    ],
+    lc: [
+      { n: 758, name: "Bold Words in String (all matches + merge)", slug: "bold-words-in-string", d: "Medium", star: true },
+      { n: 616, name: "Add Bold Tag in String (same core idea)", slug: "add-bold-tag-in-string", d: "Medium" },
+      { n: 1268, name: "Search Suggestions System", slug: "search-suggestions-system", d: "Medium" },
+      { n: 139, name: "Word Break", slug: "word-break", d: "Medium" },
+      { n: 30, name: "Substring with Concatenation of All Words", slug: "substring-with-concatenation-of-all-words", d: "Hard" }
+    ]
+  },
+  {
+    id: "trie",
+    icon: "🌲",
+    title: "Trie · Build & Search",
+    tag: "Hardest reported round",
+    reported: [
+      "Trie problem — implement building a trie and searching it (reported as hard to finish in 30 min without practice)."
+    ],
+    lc: [
+      { n: 208, name: "Implement Trie (Prefix Tree)", slug: "implement-trie-prefix-tree", d: "Medium", star: true },
+      { n: 211, name: "Design Add and Search Words Data Structure", slug: "design-add-and-search-words-data-structure", d: "Medium" },
+      { n: 648, name: "Replace Words", slug: "replace-words", d: "Medium" },
+      { n: 1268, name: "Search Suggestions System", slug: "search-suggestions-system", d: "Medium" },
+      { n: 212, name: "Word Search II (trie + DFS)", slug: "word-search-ii", d: "Hard" }
+    ]
+  },
+  {
+    id: "dfs",
+    icon: "🫧",
+    title: "DFS on a Grid · 'Bubbles'",
+    tag: "OA / DFS",
+    reported: [
+      "Depth-first-search question with bubbles — need to pop them at the end (connected-region traversal / removal)."
+    ],
+    lc: [
+      { n: 200, name: "Number of Islands", slug: "number-of-islands", d: "Medium", star: true },
+      { n: 733, name: "Flood Fill", slug: "flood-fill", d: "Easy" },
+      { n: 695, name: "Max Area of Island", slug: "max-area-of-island", d: "Medium" },
+      { n: 723, name: "Candy Crush ('pop' matched groups)", slug: "candy-crush", d: "Medium" },
+      { n: 947, name: "Most Stones Removed w/ Same Row or Column", slug: "most-stones-removed-with-same-row-or-column", d: "Medium" }
+    ]
+  },
+  {
+    id: "orderbook",
+    icon: "📈",
+    title: "Order Book · Heaps & Data-Structure Trade-offs",
+    tag: "Design discussion",
+    reported: [
+      "Build an order book of asks and bids for a stock.",
+      "Long discussion of data structures for high-speed search — binary search, trie, min-heap, hash-map→pointers — and the Big-O of each."
+    ],
+    lc: [
+      { n: 1801, name: "Number of Orders in the Backlog", slug: "number-of-orders-in-the-backlog", d: "Medium", star: true },
+      { n: 2034, name: "Stock Price Fluctuation", slug: "stock-price-fluctuation", d: "Medium" },
+      { n: 295, name: "Find Median from Data Stream (two heaps)", slug: "find-median-from-data-stream", d: "Hard" },
+      { n: 703, name: "Kth Largest Element in a Stream", slug: "kth-largest-element-in-a-stream", d: "Easy" },
+      { n: 218, name: "The Skyline Problem", slug: "the-skyline-problem", d: "Hard" }
+    ]
+  },
+  {
+    id: "matrix",
+    icon: "🔢",
+    title: "2D Arrays & Matrices",
+    tag: "OA",
+    reported: [
+      "OA questions involving 2D arrays and matrices."
+    ],
+    lc: [
+      { n: 54, name: "Spiral Matrix", slug: "spiral-matrix", d: "Medium", star: true },
+      { n: 48, name: "Rotate Image", slug: "rotate-image", d: "Medium" },
+      { n: 73, name: "Set Matrix Zeroes", slug: "set-matrix-zeroes", d: "Medium" },
+      { n: 542, name: "01 Matrix (BFS on grid)", slug: "01-matrix", d: "Medium" },
+      { n: 566, name: "Reshape the Matrix", slug: "reshape-the-matrix", d: "Easy" }
+    ]
+  },
+  {
+    id: "strings",
+    icon: "🔤",
+    title: "String Manipulation · Easy Warm-ups",
+    tag: "OA easies",
+    reported: [
+      "3541. Find the Most Frequent Vowel and Consonant (asked directly).",
+      "Two easy string-manipulation questions to open the assessment."
+    ],
+    lc: [
+      { n: 3541, name: "Find Most Frequent Vowel and Consonant", slug: "find-most-frequent-vowel-and-consonant", d: "Easy", star: true },
+      { n: 387, name: "First Unique Character in a String", slug: "first-unique-character-in-a-string", d: "Easy" },
+      { n: 451, name: "Sort Characters By Frequency", slug: "sort-characters-by-frequency", d: "Medium" },
+      { n: 242, name: "Valid Anagram", slug: "valid-anagram", d: "Easy" },
+      { n: 13, name: "Roman to Integer", slug: "roman-to-integer", d: "Easy" }
+    ]
+  },
+  {
+    id: "behavioral",
+    icon: "💬",
+    title: "Concepts & Behavioral (no LeetCode)",
+    tag: "Final round",
+    reported: [
+      "What are the 4 pillars of OOP?",
+      "Questions on Java OOP & inheritance.",
+      "Describe a previous project and what your role was."
+    ],
+    lc: [
+      { n: null, name: "Review the OOP pillars + inheritance in the Cheat Sheet", slug: null, d: "Design" },
+      { n: null, name: "Prep 3–4 STAR stories from your resume (impact, conflict, failure, leadership)", slug: null, d: "Design" }
+    ]
+  }
+];
+
+const studyPlan = [
+  { t: "0:00", h: "Warm up + fix your template", p: "Solve 3541, 387, 242. Nail down your language's hash-map, heap, and sort syntax so you never fumble it live." },
+  { t: "1:00", h: "Hash-map indexing (movie catalog)", p: "981 Time-Based KV Store, 49 Group Anagrams, 2418 Sort the People. Practice 'list → indexed lookup' out loud." },
+  { t: "2:30", h: "Caching follow-up", p: "146 LRU Cache. Be able to explain when/why to cache and its Big-O — a common movie-round follow-up." },
+  { t: "3:15", h: "Trie block (highest priority)", p: "208 Implement Trie, then 211 and 648. Drill until you can build+search a trie from scratch in ~15 min." },
+  { t: "5:00", h: "Multi-pattern matching (news ticker)", p: "758 Bold Words in String + 1268 Search Suggestions. Handle ALL matches + substring-of-another-name edge case." },
+  { t: "6:30", h: "DFS on grids ('bubbles')", p: "200 Number of Islands, 733 Flood Fill, 695 Max Area of Island. Recursion + visited set + iterative variant." },
+  { t: "7:30", h: "Heaps & order book", p: "1801 Number of Orders in the Backlog, 2034 Stock Price Fluctuation, 295 Median from Data Stream." },
+  { t: "9:00", h: "Matrices", p: "54 Spiral Matrix, 48 Rotate Image, 73 Set Matrix Zeroes. Watch index math and in-place tricks." },
+  { t: "10:00", h: "OOD out loud", p: "Design the grocery checkout + receipt end to end (Strategy pattern for discounts). Then sketch an order book's data structures." },
+  { t: "11:00", h: "Concepts + behavioral", p: "Recite the 4 OOP pillars & inheritance gotchas. Rehearse STAR stories and a crisp resume walkthrough." },
+  { t: "11:40", h: "Cool down", p: "Re-skim your weakest topic, prep clarifying questions to ask, set up your environment, sleep/rest before the round." }
+];
+
+/* ============ RENDER ============ */
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+};
+
+function lcUrl(slug){ return "https://leetcode.com/problems/" + slug + "/"; }
+
+function renderQuestions(){
+  const root = document.getElementById("questionList");
+  root.innerHTML = "";
+  questionGroups.forEach(g => {
+    const card = document.createElement("div");
+    card.className = "card qcard";
+    let lcItems = g.lc.map(p => {
+      const key = "lc-" + g.id + "-" + (p.slug || p.name.slice(0,12));
+      const checked = store.get(key, false) ? "checked" : "";
+      const numHtml = p.n ? `<span class="num">${p.n}.</span> ` : "";
+      const link = p.slug
+        ? `<a class="lc-link" href="${lcUrl(p.slug)}" target="_blank" rel="noopener">open ↗</a>`
+        : `<span class="no-link">no direct LC</span>`;
+      const starHtml = p.star ? " ⭐" : "";
+      return `<li>
+        <input type="checkbox" class="lc-check js-check" data-key="${key}" ${checked} aria-label="mark practiced"/>
+        <span class="lc-name">${numHtml}${p.name}${starHtml}</span>
+        <span class="diff ${p.d}">${p.d}</span>
+        ${link}
+      </li>`;
+    }).join("");
+
+    card.innerHTML = `
+      <div class="qcard-head">
+        <span class="cat-ic">${g.icon}</span>
+        <h3>${g.title}</h3>
+        <span class="tag-pill">${g.tag}</span>
+      </div>
+      <div class="reported">
+        <span class="rl">Reported in the interview</span>
+        <ul>${g.reported.map(r => `<li>${r}</li>`).join("")}</ul>
+      </div>
+      <div class="lc-label">Practice on LeetCode (⭐ = closest match)</div>
+      <ul class="lc-list">${lcItems}</ul>
+    `;
+    root.appendChild(card);
+  });
+}
+
+function renderPlan(){
+  const root = document.getElementById("planList");
+  root.innerHTML = "";
+  studyPlan.forEach((b, i) => {
+    const key = "plan-" + i;
+    const done = store.get(key, false);
+    const row = document.createElement("div");
+    row.className = "plan-item" + (done ? " done" : "");
+    row.innerHTML = `
+      <input type="checkbox" class="plan-check js-check" data-key="${key}" ${done ? "checked" : ""} aria-label="mark block done"/>
+      <span class="plan-time">${b.t}</span>
+      <div class="plan-body"><h4>${b.h}</h4><p>${b.p}</p></div>
+    `;
+    root.appendChild(row);
+  });
+}
+
+function updateProgress(){
+  const boxes = document.querySelectorAll(".js-check");
+  const total = boxes.length;
+  let done = 0;
+  boxes.forEach(b => { if (b.checked) done++; });
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progressLabel").textContent = `${done} / ${total} tasks done · ${pct}%`;
+}
+
+document.addEventListener("change", e => {
+  const box = e.target.closest(".js-check");
+  if (!box) return;
+  store.set(box.dataset.key, box.checked);
+  const row = box.closest(".plan-item");
+  if (row) row.classList.toggle("done", box.checked);
+  updateProgress();
+});
+
+/* ============ COUNTDOWN TIMER ============ */
+const TOTAL = 12 * 3600 * 1000;
+let tick = null;
+function fmt(ms){
+  if (ms < 0) ms = 0;
+  const s = Math.floor(ms / 1000);
+  const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
+}
+function renderClock(){
+  const end = store.get("timerEnd", null);
+  const clock = document.getElementById("clock");
+  if (!end){ clock.textContent = "12:00:00"; return; }
+  const left = end - Date.now();
+  clock.textContent = fmt(left);
+  clock.style.color = left <= 0 ? "var(--red)" : (left < 3600000 ? "var(--red)" : "var(--accent-2)");
+  if (left <= 0 && tick){ clearInterval(tick); tick = null; }
+}
+function startTimer(){
+  if (!store.get("timerEnd", null)) store.set("timerEnd", Date.now() + TOTAL);
+  if (tick) clearInterval(tick);
+  tick = setInterval(renderClock, 1000);
+  renderClock();
+}
+document.getElementById("startBtn").addEventListener("click", () => {
+  store.set("timerEnd", Date.now() + TOTAL);
+  startTimer();
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  localStorage.removeItem("timerEnd");
+  if (tick){ clearInterval(tick); tick = null; }
+  renderClock();
+});
+
+/* ============ INIT ============ */
+renderQuestions();
+renderPlan();
+updateProgress();
+if (store.get("timerEnd", null)) startTimer(); else renderClock();
+</script>
+</body>
+</html>
